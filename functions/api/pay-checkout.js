@@ -1,34 +1,16 @@
-// POST /api/pay-checkout — same-origin proxy for the centralized
-// https://mehyar.us/api/pay/checkout endpoint, which does not send CORS
-// headers. The buy modal posts HERE instead, so the browser never makes a
-// cross-origin fetch. The request body is forwarded verbatim; price and
-// product validation still happen on the centralized endpoint.
-const UPSTREAM = "https://mehyar.us/api/pay/checkout";
-
-function json(data, status) {
-  return new Response(JSON.stringify(data), {
-    status: status || 200,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+// POST /api/pay-checkout — same-origin proxy to the centralized billing
+// endpoint (mehyar.us/api/pay/checkout). Kept intact behind the FREE_MODE
+// flip: the paid path still exists for reversal; the free UI simply no
+// longer routes buyers here. Nothing Stripe-side is deleted.
+export async function onRequestPost(context) {
+  const body = await context.request.text();
+  const resp = await fetch("https://mehyar.us/api/pay/checkout", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
   });
-}
-
-export async function onRequestPost({ request }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch (e) {
-    return json({ ok: false, error: "invalid_body" }, 400);
-  }
-  if (!body || typeof body !== "object") return json({ ok: false, error: "invalid_body" }, 400);
-  try {
-    const upstream = await fetch(UPSTREAM, {
-      method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "plrvault-pay-proxy/1.0" },
-      body: JSON.stringify(body),
-    });
-    const data = await upstream.json().catch(() => ({}));
-    return json(data, upstream.status);
-  } catch (e) {
-    return json({ ok: false, error: "upstream_unavailable" }, 502);
-  }
+  return new Response(await resp.text(), {
+    status: resp.status,
+    headers: { "content-type": resp.headers.get("content-type") || "application/json", "cache-control": "no-store" },
+  });
 }

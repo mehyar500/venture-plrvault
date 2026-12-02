@@ -1,0 +1,19 @@
+# PLR Vault Blog
+
+> Five sellable digital packs you can rebrand and resell — for $9.95. A private-label-rights vault: a 2026 planner pack with Canva-editable templates, a 30-day content calendar, 50 email swipes, and 8 mini-course blueprints — all rebrandable, all yours to resell and keep 100%.
+
+Who it is for: Creators who want products ready to resell. Pricing: $9.95 one-time · free teaser. Product: https://plrvault.mehyar.us/
+
+Every post is available as clean Markdown by appending .md to its URL. Content may be quoted with attribution and a link.
+
+## Posts
+
+- [Where to Sell PLR Products: Marketplaces Compared](https://plrvault.mehyar.us/blog/where-to-sell-plr-products.md): Etsy, Gumroad, your own site, or a bundle marketplace. Here is how the main routes compare on fees, discovery, and control over your listing.
+- [Reselling PLR on Etsy and Gumroad: What the Rules Actually Say](https://plrvault.mehyar.us/blog/reselling-plr-on-etsy-gumroad.md): PLR bundles can be resold, but marketplace rules and license terms both apply. What to check before you list, and where resellers get removed.
+- [How to Rebrand PLR Products Before You Resell Them](https://plrvault.mehyar.us/blog/rebrand-plr-products-before-reselling.md): A step-by-step order for rebranding PLR products: read the license first, then rename, restyle, rewrite the sales copy, and check for leftover branding.
+
+## Feeds
+
+- [RSS](https://plrvault.mehyar.us/blog/rss.xml)
+- [JSON Feed](https://plrvault.mehyar.us/blog/feed.json)
+- [Sitemap](https://plrvault.mehyar.us/blog/sitemap.xml)

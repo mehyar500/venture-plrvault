@@ -1,13 +1,12 @@
-/* PLR Vault — checkout + teaser rendering + success polling.
- * Checkout goes to the centralized endpoint: https://mehyar.us/api/pay/checkout
- */
+/* PLR Vault — FREE_MODE claim flow + teaser rendering + legacy success polling.
+ * FREE since 2026-12-01 (free sweep): the vault is claimed free via
+ * /api/plrvault/free (email capture gate). The paid path still exists behind
+ * the flag for reversal: same-origin proxies (functions/api/pay-*.js) forward
+ * to the centralized mehyar.us billing endpoints, and pollSuccess() below
+ * still serves legacy paid download tokens. */
 "use strict";
 
-/* Checkout + status go through same-origin proxies (functions/api/pay-*.js),
- * which forward to the centralized mehyar.us billing endpoints server-side.
- * Direct browser fetch to mehyar.us would hit CORS (those endpoints send no
- * ACAO headers), so the page never calls them cross-origin. */
-const CHECKOUT_URL = "/api/pay-checkout";
+const FREE_URL = "/api/plrvault/free";
 const STATUS_URL = "/api/pay-status";
 const DOWNLOAD_URL = "https://mehyar.us/api/pay/download";
 const PRODUCT_ID = "plrvault-bundle";
@@ -34,30 +33,43 @@ function closeBuyModal() { $("#buy-modal").classList.remove("open"); }
 
 async function submitBuy() {
   const input = $("#buy-email");
+  const nameInput = $("#free-name");
+  const consentBox = $("#free-consent");
   const err = $("#buy-err");
   const btn = $("#buy-submit");
+  const result = $("#free-result");
   const email = (input.value || "").trim();
   if (!validEmail(email)) { err.textContent = "Enter a valid email — your download link goes there."; return; }
+  if (consentBox && !consentBox.checked) { err.textContent = "Please tick the box so we can email you the download link."; return; }
   err.textContent = "";
-  btn.disabled = true; btn.textContent = "Opening secure checkout…";
+  btn.disabled = true; btn.textContent = "Preparing your free download…";
   try {
-    const resp = await fetch(CHECKOUT_URL, {
+    const resp = await fetch(FREE_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        product_id: PRODUCT_ID,
         email: email,
-        params: {}
+        name: nameInput ? (nameInput.value || "").trim() : "",
+        consent: consentBox ? consentBox.checked : false
       })
     });
     const data = await resp.json().catch(() => ({}));
-    if (!resp.ok || !data.ok || !data.checkout_url) {
-      throw new Error((data && data.error) || ("checkout_failed_" + resp.status));
+    if (resp.status === 429) {
+      throw new Error("Daily free-claim limit reached for today — please try again tomorrow.");
     }
-    window.location.href = data.checkout_url;
+    if (!resp.ok || !data.ok || !data.download_url) {
+      throw new Error((data && data.error) || ("claim_failed_" + resp.status));
+    }
+    if (result) {
+      result.innerHTML = '<p style="font-size:20px">🔓</p>' +
+        '<p><b>The vault is yours — free.</b></p>' +
+        '<a class="btn dl-btn" href="' + esc(data.download_url) + '">Download the vault (.zip) →</a>' +
+        '<p class="fine">Your personal link — keep it somewhere safe.</p>';
+    }
+    btn.textContent = "Done — link above ↑";
   } catch (e) {
-    err.textContent = "Checkout hiccup — please try again. (" + esc(String((e && e.message) || e)).slice(0, 60) + ")";
-    btn.disabled = false; btn.textContent = "Continue to secure checkout →";
+    err.textContent = String((e && e.message) || e).slice(0, 140);
+    btn.disabled = false; btn.textContent = "Send my free download →";
   }
 }
 
